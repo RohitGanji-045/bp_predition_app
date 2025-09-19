@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Blood Pressure Risk — Demo</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Blood Pressure Risk Estimator (Demo)</h1>
+      <p class="subtitle">Quick screening tool — demo model for CSP review (not a medical diagnosis)</p>
+    </header>
+
+    <main>
+      <form action="/predict" method="post" class="form-grid">
+        <div class="field"><label>Age</label><input name="age" type="number" min="10" max="120" value="30" required></div>
+        <div class="field">
+          <label>Gender</label>
+          <select name="gender">
+            <option value="male">Male</option>
+            <option value="female">Female</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="field"><label>Height (cm)</label><input name="height" type="number" step="0.1" value="170" required></div>
+        <div class="field"><label>Weight (kg)</label><input name="weight" type="number" step="0.1" value="70" required></div>
+
+        <div class="field"><label>Family history of hypertension?</label>
+          <select name="family_history">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+
+        <div class="field"><label>Smoking?</label>
+          <select name="smoking">
+            <option value="0">No</option>
+            <option value="1">Yes</option>
+          </select>
+        </div>
+
+        <div class="field"><label>Exercise (days/week)</label><input name="exercise" type="number" min="0" max="7" value="3"></div>
+
+        <div class="field"><label>Frequent salty food?</label>
+          <select name="salty_food"><option value="0">No</option><option value="1">Yes</option></select>
+        </div>
+
+        <div class="field"><label>Frequent headaches/dizziness?</label>
+          <select name="headaches"><option value="0">No</option><option value="1">Yes</option></select>
+        </div>
+
+        <div class="actions">
+          <button type="submit">Estimate Risk</button>
+          <button type="reset" class="secondary">Reset</button>
+        </div>
+      </form>
+
+      {% if result %}
+        <section class="result">
+          {% if result.error %}
+            <h2>Error</h2><p>{{ result.error }}</p>
+          {% else %}
+            <h2>Result: <span class="tag">{{ result.label }}</span></h2>
+            <p><strong>Probability of high BP (demo):</strong> {{ result.probability }}</p>
+            <p><strong>Advice:</strong> {{ result.advice }}</p>
+
+            <h3>Inputs used</h3>
+            <ul>
+              <li>Age: {{ result.features.age }}</li>
+              <li>BMI: {{ result.features.bmi }}</li>
+              <li>Family history: {{ 'Yes' if result.features.family_history==1 else 'No' }}</li>
+              <li>Smoking: {{ 'Yes' if result.features.smoking==1 else 'No' }}</li>
+              <li>Exercise days/week: {{ result.features.exercise }}</li>
+              <li>Frequent salty food: {{ 'Yes' if result.features.salty_food==1 else 'No' }}</li>
+              <li>Headaches/dizziness: {{ 'Yes' if result.features.headaches==1 else 'No' }}</li>
+            </ul>
+          {% endif %}
+        </section>
+      {% endif %}
+    </main>
+
+    <footer>
+      <p>Note: This demo app is for educational purposes only and not a substitute for medical advice.</p>
+    </footer>
+  </div>
+</body>
+</html>
